@@ -10,6 +10,7 @@ import { Dialog } from "../../../../../ui/base/Dialog.js"
 import { ExternalLink } from "../../../../../ui/base/ExternalLink.js"
 import { EnvProvider } from "@tutao/app-env"
 import { NewsId } from "@tutao/entities/tutanota"
+import { isForkApp } from "../../../fork/ForkApp" // fork: no rating prompt
 
 const playstoreLink = "https://play.google.com/store/apps/details?id=de.tutao.tutanota"
 const appstoreLink = "https://apps.apple.com/app/tutanota/id922429609"
@@ -35,9 +36,14 @@ export class PinBiometricsNews implements NewsListItem {
 		return m(".full-width", [
 			m(".h4", { style: { "text-transform": "capitalize" } }, lang.get("pinBiometrics_action")),
 			m("p", lang.get("pinBiometrics1_msg", { "{secureNowAction}": lang.get("secureNow_action") })),
-			m("p", lang.get("pinBiometrics2_msg")),
-			m("p", [m(".text-break", [m(ExternalLink, { href: displayedLink, isCompanySite: false })])]),
-			m("p", lang.get("pinBiometrics3_msg")),
+			// fork: no rating prompt; the store link points at the official app
+			...(isForkApp()
+				? []
+				: [
+						m("p", lang.get("pinBiometrics2_msg")),
+						m("p", [m(".text-break", [m(ExternalLink, { href: displayedLink, isCompanySite: false })])]),
+						m("p", lang.get("pinBiometrics3_msg")),
+					]),
 			m(".flex-end.flex-no-grow-no-shrink-auto.flex-wrap", [
 				this.renderLaterButton(newsId),
 				this.renderDismissButton(newsId),

@@ -22,6 +22,9 @@ export async function showForkPlanNotAvailable(reason?: Translation | null): Pro
 	await Dialog.message(lang.makeTranslation("fork_planNotAvailable_msg", text))
 }
 
+/** Where the fork's updates come from; upstream sends Android users to the official app's Play Store page. */
+export const FORK_RELEASES_URL = "https://github.com/Staninna/tutanota/releases/latest"
+
 /** News items the fork hides: they advertise referrals or ask for usage data. */
 const HIDDEN_NEWS = new Set(["referralLink", "usageOptIn"])
 

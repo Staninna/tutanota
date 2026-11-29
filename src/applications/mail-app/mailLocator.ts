@@ -23,6 +23,7 @@ import { MailFacade } from "../common/api/worker/facades/lazy/MailFacade.js"
 import { ShareFacade } from "../../platform-kit/base/facades/lazy/ShareFacade.js"
 import { CounterFacade } from "../../platform-kit/network/CounterFacade.js"
 import { BookingFacade } from "../common/api/worker/facades/lazy/BookingFacade.js"
+import { FORK_RELEASES_URL, isForkApp } from "../common/fork/ForkApp" // fork: updates from the fork's releases
 import { MailAddressFacade } from "../common/api/worker/facades/lazy/MailAddressFacade.js"
 import { BlobFacade } from "../common/api/worker/facades/lazy/BlobFacade.js"
 import { UserManagementFacade } from "../common/api/worker/facades/lazy/UserManagementFacade.js"
@@ -1476,7 +1477,8 @@ class MailLocator implements CommonLocator {
 			await this.desktopSettingsFacade.manualUpdate()
 		} else if (EnvProvider.get().isApp()) {
 			if (EnvProvider.get().isAndroidApp()) {
-				this.nativeInterfaces?.mobileSystemFacade.openLink("market://details?id=de.tutao.tutanota")
+				// fork: updates come from the fork's GitHub releases
+				this.nativeInterfaces?.mobileSystemFacade.openLink(isForkApp() ? FORK_RELEASES_URL : "market://details?id=de.tutao.tutanota")
 			} else if (EnvProvider.get().isIOSApp()) {
 				this.nativeInterfaces?.mobileSystemFacade.openLink("itms-apps://itunes.apple.com/app/id922429609")
 			}
