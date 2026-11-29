@@ -3,6 +3,7 @@ import { NotFoundError } from "@tutao/rest-client/error"
 import { NewsListItem } from "./NewsListItem.js"
 import { createNewsIn, NewsId, NewsOut, NewsService_GET, NewsService_POST } from "@tutao/entities/tutanota"
 import { NULL_ENTITY } from "@tutao/meta"
+import { isForkHiddenNews } from "../../fork/ForkApp" // fork: no referral or usage-data news
 
 /**
  * Interface for storing information about displayed news items on the device.
@@ -37,6 +38,7 @@ export class NewsModel {
 
 		for (const newsItemId of response.newsItemIds) {
 			const newsItemName = newsItemId.newsItemName
+			if (isForkHiddenNews(newsItemName)) continue // fork: no referral or usage-data news
 			const newsListItem = await this.newsListItemFactory(newsItemName)
 
 			if (!!newsListItem && (await newsListItem.isShown(newsItemId))) {

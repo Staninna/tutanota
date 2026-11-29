@@ -16,6 +16,7 @@ import { showUpgradeDialog } from "./UpgradeView"
 import { showProgressDialog } from "../../../ui/dialogs/ProgressDialog"
 import { completeUpgradeStage } from "../ratings/UserSatisfactionUtils"
 import { Dialog } from "../../../ui/base/Dialog"
+import { isForkApp, showForkPlanNotAvailable } from "../fork/ForkApp" // fork: no upgrade wizard
 
 EnvProvider.assertMainOrNode()
 export type SubscriptionParameters = {
@@ -76,6 +77,7 @@ export async function showUpgradeWizard({
 	acceptedPlans?: readonly AvailablePlanType[]
 	msg?: Translation
 }): Promise<boolean> {
+	if (isForkApp()) return showForkPlanNotAvailable(msg).then(() => false) // fork: no upgrade wizard
 	if (EnvProvider.get().getPaymentSetup() === PaymentSetup.None) {
 		await Dialog.message("appStoreSubscriptionError_msg")
 		return false

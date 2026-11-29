@@ -81,6 +81,7 @@ import { ButtonType } from "../../../ui/base/Button"
 import { renderHeaderButtons } from "../../calendar-app/gui/HeaderButtons"
 import MigrationSettingsViewer from "./migration/MigrationSettingsViewer.js"
 import { InboxRuleSettingsViewer } from "./InboxRuleSettingsViewer"
+import { isForkApp } from "../../common/fork/ForkApp" // fork: no plan or payment settings
 
 EnvProvider.assertMainOrNode()
 
@@ -505,7 +506,8 @@ export class SettingsView extends BaseTopLevelView implements TopLevelView<Setti
 			}
 		}
 
-		if (!this.logins.isEnabled(FeatureType.WhitelabelChild)) {
+		// fork: no plan, payment, referral or affiliate settings
+		if (!this.logins.isEnabled(FeatureType.WhitelabelChild) && !isForkApp()) {
 			if (this.logins.getUserController().isGlobalAdmin()) {
 				adminFolders.push(
 					new SettingsFolder<void>(

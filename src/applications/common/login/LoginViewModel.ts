@@ -21,6 +21,7 @@ import { AppLockAuthenticationError } from "../api/common/error/AppLockAuthentic
 import { getWhitelabelRegistrationDomains } from "../../../ui/utils/WhitelabelUtils"
 import { ResumeSessionState } from "../../../platform-kit/base/facades/LoginFacade"
 import { AccessGoneError } from "@tutao/http-client/error"
+import { isForkApp } from "../fork/ForkApp" // fork: login only
 
 EnvProvider.assertMainOrNode()
 
@@ -301,6 +302,7 @@ export class LoginViewModel implements ILoginViewModel {
 	}
 
 	shouldShowSignup(): boolean {
+		if (isForkApp()) return false // fork: login only
 		return this.domainConfig.firstPartyDomain || getWhitelabelRegistrationDomains().length > 0
 	}
 

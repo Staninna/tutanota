@@ -9,6 +9,7 @@ import { AvailablePlanType, LegacyBusinessPlans, NewBusinessPlans, PlanType } fr
 import { PlanTypeToName } from "../subscription/utils/SubscriptionUtils"
 import { showSnackBar } from "../../../ui/base/SnackBar"
 import { getCurrentDate } from "../../mail-app/mail/MailUtils"
+import { isForkApp } from "../fork/ForkApp" // fork: no rating prompts
 
 export function createEvent(deviceConfig: DeviceConfig): void {
 	const retentionPeriod: number = 30
@@ -126,6 +127,7 @@ export async function showUserSatisfactionDialogAfterUpgrade(currentPlan: PlanTy
 let isSatisfactionDialogScheduled = false
 
 export async function shouldShowSatisfactionDialog(isApp: boolean, now = getCurrentDate()): Promise<boolean> {
+	if (isForkApp()) return false // fork: no rating prompts
 	if (isSatisfactionDialogScheduled) {
 		isSatisfactionDialogScheduled = false
 		return true

@@ -1,5 +1,6 @@
 import m from "mithril"
 import { Dialog } from "../../../ui/base/Dialog"
+import { isForkApp, showForkPlanNotAvailable } from "../fork/ForkApp" // fork: no plan switching
 import { lang, TranslationKey } from "../../../ui/utils/LanguageViewModel"
 import { ButtonType } from "../../../ui/base/Button.js"
 import { createUserAreaGroupDeleteData, TemplateGroupService_DELETE } from "@tutao/entities/tutanota"
@@ -82,6 +83,7 @@ export async function showSwitchDialog({
 	acceptedPlans: readonly AvailablePlanType[]
 	reason: TranslationKey | null
 }): Promise<void> {
+	if (isForkApp()) return showForkPlanNotAvailable(reason ? lang.getTranslation(reason) : null) // fork: no plan switching
 	const paymentMethod = getPaymentMethodType(accountingInfo)
 	if (paymentMethod == null) {
 		Dialog.message("noPaymentMethodError_msg")

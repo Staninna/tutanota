@@ -21,6 +21,7 @@ import { locator } from "../../api/main/CommonLocator"
 import { AccountingInfo, AccountingInfoTypeRef } from "@tutao/entities/sys"
 import { idToElementId } from "@tutao/meta"
 import { AccountType, PaymentMethodType } from "../../../../entities/sys/Utils"
+import { isForkApp } from "../../fork/ForkApp" // fork: no upsell buttons
 
 export interface DrawerMenuAttrs {
 	logins: LoginController
@@ -71,7 +72,8 @@ export class DrawerMenu implements Component<DrawerMenuAttrs> {
 								: null,
 						])
 					: null,
-				logins.isGlobalAdminUserLoggedIn() && userController.isPaidAccount() && !customer?.businessUse
+				// fork: no gift card shop
+				!isForkApp() && logins.isGlobalAdminUserLoggedIn() && userController.isPaidAccount() && !customer?.businessUse
 					? m(IconButton, {
 							icon: Icons.GiftFilled,
 							label: "buyGiftCard_label",
@@ -95,7 +97,7 @@ export class DrawerMenu implements Component<DrawerMenuAttrs> {
 							colors: ButtonColor.DrawerNav,
 						})
 					: null,
-				isLoggedIn && userController.isFreeAccount()
+				!isForkApp() && isLoggedIn && userController.isFreeAccount() // fork: no upgrade button
 					? m(IconButton, {
 							icon: Icons.TrophyFilled,
 							label: "upgradePremium_label",
@@ -147,7 +149,7 @@ export class DrawerMenu implements Component<DrawerMenuAttrs> {
 						})(e, dom),
 					colors: ButtonColor.DrawerNav,
 				}),
-				isPartnerEnabled
+				isPartnerEnabled && !isForkApp() // fork: no partner program
 					? m(IconButton, {
 							icon: Icons.HeartFilled,
 							label: { testId: "partner_label", text: "Partner" },

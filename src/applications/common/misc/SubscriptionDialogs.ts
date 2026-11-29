@@ -9,6 +9,7 @@ import { Const, EnvProvider, PaymentSetup, ProgrammingError, UpgradePromptType }
 import { BookingTypeRef } from "@tutao/entities/sys"
 import { AvailablePlanType, NewBusinessPlans, NewPaidPlans, NewPersonalPlans, PaymentMethodType } from "../../../entities/sys/Utils"
 import { windowFacade } from "./WindowFacade"
+import { isForkApp } from "../fork/ForkApp" // fork: no upgrade offers
 
 let upgradeDialogShowing = false
 
@@ -72,6 +73,7 @@ export async function checkPaidSubscription(upgradePromptType: UpgradePromptType
 
 export async function showMoreStorageNeededOrderDialog(messageIdOrMessageFunction: TranslationKey): Promise<void> {
 	const userController = locator.logins.getUserController()
+	if (isForkApp()) return Dialog.message(messageIdOrMessageFunction) // fork: the warning without the upgrade offer
 	if (!userController.isGlobalAdmin()) {
 		return Dialog.message("insufficientStorageWarning_msg")
 	}

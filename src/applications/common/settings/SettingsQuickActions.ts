@@ -5,6 +5,7 @@ import { LoginController } from "../api/main/LoginController"
 import { SETTINGS_PREFIX } from "../../../ui/utils/RouteChange"
 import { QuickAction } from "../misc/quickactions/QuickActionsModel"
 import { EnvProvider } from "../../../platform-kit/app-env"
+import { isForkApp } from "../fork/ForkApp" // fork: no plan or payment settings
 
 export async function quickSettingsActions(router: Router, logins: LoginController): Promise<readonly QuickAction[]> {
 	return [
@@ -295,6 +296,7 @@ function desktopSettings(router: Router): readonly QuickAction[] {
 
 function planSettings(router: Router) {
 	const folder = "subscription"
+	if (isForkApp()) return [] // fork: no plan settings
 	return [
 		{
 			description: `${lang.getTranslationText("settings_label")} ${lang.getTranslationText("adminSubscription_label")}`,
@@ -326,14 +328,19 @@ function adminSettings(router: Router) {
 			exec: () => routeToFolder(router, "whitelabel"),
 		},
 		...planSettings(router),
-		{
-			description: `${lang.getTranslationText("settings_label")} ${lang.getTranslationText("adminPayment_label")}`,
-			exec: () => routeToFolder(router, "invoice"),
-		},
-		{
-			description: `${lang.getTranslationText("settings_label")} ${lang.getTranslationText("adminPayment_label")} ${lang.getTranslationText("giftCards_label")}`,
-			exec: () => routeToFolderSection(router, "invoice", "giftcards"),
-		},
+		// fork: no payment settings
+		...(isForkApp()
+			? []
+			: [
+					{
+						description: `${lang.getTranslationText("settings_label")} ${lang.getTranslationText("adminPayment_label")}`,
+						exec: () => routeToFolder(router, "invoice"),
+					},
+					{
+						description: `${lang.getTranslationText("settings_label")} ${lang.getTranslationText("adminPayment_label")} ${lang.getTranslationText("giftCards_label")}`,
+						exec: () => routeToFolderSection(router, "invoice", "giftcards"),
+					},
+				]),
 		{
 			description: `${lang.getTranslationText("settings_label")} ${lang.getTranslationText("plugins_label")}`,
 			exec: () => routeToFolder(router, "plugins"),

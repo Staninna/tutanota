@@ -32,6 +32,7 @@ import { Dialog } from "../../../ui/base/Dialog"
 import { ButtonType } from "../../../ui/base/Button"
 import { GENERATED_MIN_ID } from "@tutao/meta"
 import { PluginManager } from "../../../plugin-kit/plugin-manager/PluginManager"
+import { isForkApp } from "../fork/ForkApp" // fork: no upgrade reminders
 
 /**
  * This is a collection of all things that need to be initialized/global state to be set after a user has logged in successfully.
@@ -223,6 +224,7 @@ export class PostLoginActions implements PostLoginAction {
 	}
 
 	private async showUpgradeReminderIfNeeded(): Promise<void> {
+		if (isForkApp()) return // fork: no upgrade reminders
 		if (await shouldShowUpgradeReminder(this.logins.getUserController(), new Date(this.dateProvider.now()))) {
 			const confirmed = await Dialog.upgradeReminder(lang.get("upgradeReminderTitle_msg"), lang.get("premiumOffer_msg"))
 			if (confirmed) {
