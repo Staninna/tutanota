@@ -38,6 +38,14 @@ available, the ground rules below are enough to work safely.
 - **Verify before committing:** `npm run test:types`, the web unit tests for fork modules, and
   `./gradlew :app:testFdroidDebugUnitTest`. Before pushing, build the minified release (above):
   R8 problems only show there. Emulator only, never a physical phone.
+- **The laptop and its emulator are shared with other agents.** Use the running emulator
+  (`ANDROID_SERIAL=emulator-5580`); never start or kill one, and touch only this fork's packages.
+  Claim the screen with `~/code/android-apps/emu.sh claim tutanota <min>` and give it back with
+  `emu.sh release tutanota`. Run every heavy job (any Gradle compile, test, lint or assemble, the
+  web build, R8, `build-signed.sh`) through the shared queue:
+  `~/code/android-apps/heavy.sh run tutanota -- <cmd>`. When a heavy job needs the screen, take the
+  heavy slot first and the screen inside it: `heavy.sh run tutanota -- emu.sh run tutanota -- <cmd>`.
+  Keep jobs short: one test class while iterating, not the full suite.
 - **Signing keys are hands-off.** Only the droid scripts `signing-key.sh` and `build-signed.sh`
   touch them.
 - **Backups:** Seedvault backup-ready via `res/xml/fork_data_extraction_rules.xml`. It keeps shared
@@ -62,7 +70,11 @@ cleanly and a conflict shows at a glance whose line it is.
 - **Every changed upstream line carries `fork: <why>`** in the file's comment syntax (`//`, `#`,
   `<!-- -->`); a multi-line hook gets the comment on the line above.
 - **Native and web talk over the fork channel**, never through `ipc-schema`: regenerating IPC
-  rewrites about 250 committed upstream files.
+  rewrites about 250 committed upstream files. The channel is the native shell's: the web side
+  (`src/applications/mail-app/fork/ForkShell.ts`) posts its state as JSON to the JavaScript
+  interface `window.forkShell.postState`, and `ForkShell.kt` sends taps back by calling
+  `window.forkShellCommand(json)`. The web client decides which native bar shows by rendering a
+  hidden marker where upstream renders its own bar.
 - **List every hook** with:
 
       grep -rn "fork:" src buildSrc app-android/app app-android/gradle .github/workflows test/tests/Suite.ts | grep -v "/fork/"
