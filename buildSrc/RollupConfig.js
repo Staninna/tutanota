@@ -334,6 +334,7 @@ export function getChunkName(moduleId, { getModuleInfo }) {
 		isIn("src/applications/mail-app/contacts/model") ||
 		isIn("src/applications/calendar-app/calendar/search/model") ||
 		isIn("src/applications/common/misc") ||
+		isIn("src/applications/common/fork") || // fork: the fork's shared web code
 		isIn("src/applications/common/file") ||
 		isIn("src/applications/common/gui") ||
 		isIn("src/applications/common/offline") ||

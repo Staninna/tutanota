@@ -6,6 +6,10 @@
  */
 import type { BaseThemeId, Theme } from "../theme"
 import { getAppLogo } from "../base/Logo"
+import { EnvProvider } from "../../platform-kit/app-env"
+
+// ThemeController loads at boot, so this module goes into the boot bundle too
+EnvProvider.assertMainOrNodeBoot()
 
 export const MATERIAL_YOU_THEME_ID = "material_you"
 

@@ -65,7 +65,11 @@ cleanly and a conflict shows at a glance whose line it is.
   rewrites about 250 committed upstream files.
 - **List every hook** with:
 
-      grep -rn "fork:" src app-android/app app-android/gradle .github/workflows | grep -v "/fork/"
+      grep -rn "fork:" src buildSrc app-android/app app-android/gradle .github/workflows test/tests/Suite.ts | grep -v "/fork/"
+
+- **Bundles:** a new fork web folder needs a chunk rule in `buildSrc/RollupConfig.js`
+  (`getChunkName`), and a fork module imported by boot code (like `ThemeController`) calls
+  `EnvProvider.assertMainOrNodeBoot()`. Only the minified build catches either.
 
 - **In a sync conflict on a `fork:` line,** take upstream's version of the line and put the hook
   back on top of it.
