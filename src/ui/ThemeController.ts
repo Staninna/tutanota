@@ -11,6 +11,7 @@ import type { WhitelabelThemeGenerator } from "./WhitelabelThemeGenerator"
 import { ThemeCustomizations, UnknownThemeCustomizations, WHITELABEL_CUSTOMIZATION_VERSION } from "./WhitelabelCustomizations"
 import { HtmlSanitizerInterface } from "./utils/HtmlSanitizerInterface"
 import { type ThemeFacade } from "../app-kit/native-bridge/common/generatedipc/types/ThemeFacade"
+import { completeForkTheme, isForkLightTheme } from "./fork/ForkTheme" // fork: Material You
 
 EnvProvider.assertMainOrNodeBoot()
 
@@ -112,7 +113,7 @@ export class ThemeController implements BaseThemeProvider {
 	 */
 	public isLightTheme = (theme: Theme = this.getCurrentTheme()) => {
 		const lightThemes: Array<ThemeId> = ["light", "light_secondary"]
-		return lightThemes.includes(theme.themeId)
+		return isForkLightTheme(theme) ?? lightThemes.includes(theme.themeId) // fork: Material You can be light
 	}
 
 	private parseCustomizations(stringTheme: string): ThemeCustomizations {
@@ -159,7 +160,7 @@ export class ThemeController implements BaseThemeProvider {
 
 			if (customTheme) {
 				await this.sanitizeTheme(customTheme)
-				return customTheme
+				return completeForkTheme(customTheme, (base) => this.getBaseTheme(base)) // fork: Material You
 			} else {
 				return this.getDefaultTheme()
 			}

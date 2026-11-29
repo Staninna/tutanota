@@ -61,6 +61,8 @@ import androidx.lifecycle.lifecycleScope
 import de.tutao.tutanota.alarms.TutaAppAlarmIntentFactory
 import de.tutao.tutanota.push.AndroidNativePushFacade
 import de.tutao.tutanota.push.TutaAppLocalNotificationsFacade
+import de.tutao.tutanota.fork.ForkTheme // fork: Material You
+import de.tutao.tutanota.fork.ForkThemeFacade // fork: Material You
 import de.tutao.tutanota.push.TutaAppPushNotificationService
 import de.tutao.tutanota.push.notificationDismissedIntent
 import de.tutao.tutashared.ActivityResult
@@ -219,6 +221,7 @@ class MainActivity : AppCompatActivity(), ActivityUtils, WebViewReloader, Webaut
 		val ipcJson = Json { ignoreUnknownKeys = true }
 
 		themeFacade = AndroidThemeFacade(this, this)
+		ForkTheme.install(themeFacade) // fork: Material You, the default theme
 		connectivityManager = applicationContext.getSystemService<ConnectivityManager>()!!
 
 		sqlCipherFacade = AndroidSqlCipherFacade(this)
@@ -251,7 +254,7 @@ class MainActivity : AppCompatActivity(), ActivityUtils, WebViewReloader, Webaut
 			cryptoFacade,
 			nativePushFacade,
 			sqlCipherFacade,
-			themeFacade,
+			ForkThemeFacade(themeFacade), // fork: never stores Material You
 			webauthnFacade,
 		)
 		remoteBridge = RemoteBridge(
@@ -565,6 +568,7 @@ class MainActivity : AppCompatActivity(), ActivityUtils, WebViewReloader, Webaut
 	override fun onConfigurationChanged(newConfig: Configuration) {
 		super.onConfigurationChanged(newConfig)
 		// Since the activity is not being re-created we need to re-apply our theming manually.
+		ForkTheme.refresh(themeFacade, newConfig) // fork: Material You follows light and dark mode
 		themeFacade.applyTheme(newConfig)
 		lifecycleScope.launch {
 			commonNativeFacade.updateTheme()

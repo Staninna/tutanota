@@ -7,6 +7,7 @@ plugins {
 	alias(libs.plugins.kotlin.serialization)
 	alias(libs.plugins.google.ksp)
 	alias(libs.plugins.tutao.testconvention)
+	alias(libs.plugins.compose.compiler) // fork: Compose for the native shell and Material You
 }
 
 group = "de.tutao"
@@ -82,6 +83,7 @@ android {
 
 	buildFeatures {
 		buildConfig = true
+		compose = true // fork: Compose for the native shell
 	}
 
 	applicationVariants.configureEach {
@@ -141,6 +143,8 @@ tasks.register("itest") {
 }
 
 dependencies {
+	implementation(platform(libs.fork.compose.bom)) // fork: Compose
+	implementation(libs.androidx.compose.m3) // fork: Material 3 colors and components
 	implementation(libs.appcompat)
     implementation(libs.tutasdk)
 	implementation(project(":tutashared"))

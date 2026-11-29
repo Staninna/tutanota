@@ -52,8 +52,10 @@ cleanly and a conflict shows at a glance whose line it is.
 - **New code goes in fork files.** Kotlin: `app-android/app/src/main/java/de/tutao/tutanota/fork/`.
   TypeScript: `src/applications/common/fork/` (`ForkApp.ts` has `isForkApp()`, which every web
   hook checks first so the web and desktop clients and upstream's tests behave as upstream) and
-  `src/applications/mail-app/fork/` for Mail-only code. Build scripts: `fork/`. Resources get a
-  `fork_` prefix.
+  `src/applications/mail-app/fork/` for Mail-only code. `src/ui/` never imports from
+  `src/applications/`, so fork code that `src/ui/` needs (the Material You theme) lives in
+  `src/ui/fork/`. Web tests: `test/tests/fork/`, run with `cd test && node test -f fork`. Build
+  scripts: `fork/`. Resources get a `fork_` prefix.
 - **An upstream file gets a hook, not logic.** A hook is the smallest edit that hands off to fork
   code, usually one call. Once it needs more than a call and a condition, move the body into a fork
   file and call that.

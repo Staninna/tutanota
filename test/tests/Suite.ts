@@ -145,6 +145,7 @@ import "./gui/ColorTest.js"
 import "./gui/GuiUtilsTest.js"
 import "./gui/ScopedRouterTest.js"
 import "./gui/ThemeControllerTest.js"
+import "./fork/ForkTest.js" // fork: the fork's web modules
 import "./gui/animation/AnimationsTest.js"
 import "./gui/base/QrCodeScannerTest.js"
 import "./gui/base/WizardDialogNTest.js"

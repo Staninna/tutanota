@@ -46,6 +46,8 @@ androidx-compose-ui-junit = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 androidx-compose-material-icons-ext = { module = "androidx.compose.material:material-icons-extended" }
+# fork: the Mail app's Compose (Material 3 1.4, Expressive); its own BOM, so the calendar keeps upstream's
+fork-compose-bom = { module = "androidx.compose:compose-bom", version = "2025.11.01" }
 androidx-compose-activity = { module = "androidx.activity:activity-compose", version = "1.11.0" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version = "2.9.4" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version = "2.10.4" }

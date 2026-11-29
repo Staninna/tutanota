@@ -14,6 +14,7 @@ import { getHourCycle } from "../../../entities/tutanota/Utils"
 import { UserSettingsGroupRootTypeRef } from "@tutao/entities/tutanota"
 import { deviceConfig } from "../misc/DeviceConfig"
 import { idToElementId } from "@tutao/meta"
+import { forkThemeName } from "../../../ui/fork/ForkTheme" // fork: Material You label
 
 export class AppearanceSettingsViewer implements UpdatableSettingsViewer {
 	private _customThemes: Array<ThemeId> | null = null
@@ -62,7 +63,7 @@ export class AppearanceSettingsViewer implements UpdatableSettingsViewer {
 
 		const customOptions = this._customThemes.map((themeId) => {
 			return {
-				name: themeId,
+				name: forkThemeName(themeId), // fork: "Material You" instead of its id
 				value: themeId,
 			}
 		})
