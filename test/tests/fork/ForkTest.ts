@@ -4,6 +4,7 @@ import { downcast } from "../../../src/platform-kit/utils"
 import { Theme } from "../../../src/ui/theme.js"
 import { completeForkTheme, forkThemeName, isForkLightTheme, MATERIAL_YOU_THEME_ID } from "../../../src/ui/fork/ForkTheme.js"
 import { isForkApp, isForkHiddenNews } from "../../../src/applications/common/fork/ForkApp.js"
+import { isForkShell } from "../../../src/applications/mail-app/fork/ForkShell.js"
 
 o.spec("fork", () => {
 	const lightBase = downcast<Theme>({ themeId: "light", primary: "#light", warning: "#lightwarning", logo: "base logo" })
@@ -41,6 +42,7 @@ o.spec("fork", () => {
 		o.test("the web client behaves as upstream", () => {
 			o.check(isForkApp()).equals(false)
 			o.check(isForkHiddenNews("referralLink")).equals(false)
+			o.check(isForkShell()).equals(false)
 		})
 	})
 })

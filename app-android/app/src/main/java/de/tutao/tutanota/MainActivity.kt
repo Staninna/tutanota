@@ -61,6 +61,7 @@ import androidx.lifecycle.lifecycleScope
 import de.tutao.tutanota.alarms.TutaAppAlarmIntentFactory
 import de.tutao.tutanota.push.AndroidNativePushFacade
 import de.tutao.tutanota.push.TutaAppLocalNotificationsFacade
+import de.tutao.tutanota.fork.ForkShell // fork: the native shell
 import de.tutao.tutanota.fork.ForkTheme // fork: Material You
 import de.tutao.tutanota.fork.ForkThemeFacade // fork: Material You
 import de.tutao.tutanota.push.TutaAppPushNotificationService
@@ -139,6 +140,7 @@ class MainActivity : AppCompatActivity(), ActivityUtils, WebViewReloader, Webaut
 	lateinit var webView: WebView
 		private set
 	private lateinit var sseStorage: SseStorage
+	private lateinit var forkShell: ForkShell // fork: the native shell
 	private lateinit var themeFacade: AndroidThemeFacade
 	private lateinit var remoteBridge: RemoteBridge
 	private lateinit var mobileFacade: MobileFacade
@@ -172,6 +174,7 @@ class MainActivity : AppCompatActivity(), ActivityUtils, WebViewReloader, Webaut
 
 		// On top before CalendarFacade because we need the user agent to sync external calendars
 		webView = WebView(this)
+		forkShell = ForkShell(this, webView) // fork: the native shell around the WebView
 
 		//we need to manually enable edge-to-edge to get `windowInsets` in Android ≤ 14
 		enableEdgeToEdge()
@@ -317,6 +320,8 @@ class MainActivity : AppCompatActivity(), ActivityUtils, WebViewReloader, Webaut
 			val right = safeDrawingInsets.right.toDp()
 			val bottom = safeDrawingInsets.bottom.toDp()
 			val left = safeDrawingInsets.left.toDp()
+			// fork: the native bars cover some insets, so the shell sends the web client the rest
+			if (forkShell.onInsets(left, top, right, bottom, imeHeight)) return@setOnApplyWindowInsetsListener windowInsets
 
 			val safeAreaJs = """
       		document.documentElement.style.setProperty('--safe-area-inset-left', '${left}px');
@@ -427,7 +432,7 @@ class MainActivity : AppCompatActivity(), ActivityUtils, WebViewReloader, Webaut
 		// Handle long click on links in the WebView
 		registerForContextMenu(webView)
 
-		setContentView(webView)
+		setContentView(forkShell.install()) // fork: the native shell holds the WebView
 
 		// Set callback for back press
 		onBackPressedDispatcher.addCallback(this) {

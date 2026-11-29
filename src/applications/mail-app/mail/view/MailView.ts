@@ -58,6 +58,7 @@ import { selectionAttrsForList } from "../../../common/misc/ListModel.js"
 import { ListLoadingState, MultiselectMode } from "../../../../ui/base/List.js"
 import { EnterMultiselectIconButton } from "../../../../ui/EnterMultiselectIconButton.js"
 import { MailFilterButton } from "./MailFilterButton.js"
+import { ForkMailListMarker, isForkShell } from "../../fork/ForkShell" // fork: native search bar
 import { listSelectionKeyboardShortcuts } from "../../../../ui/base/ListUtils.js"
 import { getMailboxName } from "../../../common/mailFunctionality/SharedMailUtils.js"
 import { BottomNav } from "../../gui/BottomNav.js"
@@ -299,26 +300,40 @@ export class MailView extends BaseTopLevelView implements TopLevelView<MailViewA
 								)
 							: null,
 						mobileHeader: () =>
-							this.mailViewModel.listModel?.isInMultiselect()
-								? m(MultiselectMobileHeader, {
-										...selectionAttrsForList(this.mailViewModel.listModel),
-										message: getMailSelectionMessage(this.mailViewModel.listModel.getSelectedAsArray()),
+							// fork: the native search bar replaces the mail list header
+							isForkShell() && !this.mailViewModel.listModel?.isInMultiselect()
+								? m(ForkMailListMarker, {
+										visible: this.viewSlider.focusedColumn === this.listColumn,
+										title: lang.getTranslationText(this.listColumn.getTitle()),
+										filter: first(Array.from(this.mailViewModel.filterType)),
+										setFilter: (filter: MailFilterType | null) =>
+											this.mailViewModel.setFilter(filter == null ? new Set() : new Set([filter])),
+										enterMultiselect: () => this.mailViewModel.listModel?.enterMultiselect(),
+										newMail: isNewMailActionAvailable() ? () => this.showNewMailDialog().catch(ofClass(PermissionError, noOp)) : null,
+										openFolders: () => this.viewSlider.focusPreviousColumn(),
+										mailModel: this.mailViewModel.mailModel,
+										selectedMails: this.mailViewModel.getMailFolderToSelectedMail(),
 									})
-								: m(MobileHeader, {
-										...vnode.attrs.header,
-										title: this.listColumn.getTitle(),
-										columnType: "first",
-										actions: [
-											this.renderFilterButton(),
-											m(EnterMultiselectIconButton, {
-												clickAction: () => {
-													this.mailViewModel.listModel?.enterMultiselect()
-												},
-											}),
-										],
-										primaryAction: () => this.renderHeaderRightView(),
-										backAction: () => this.viewSlider.focusPreviousColumn(),
-									}),
+								: this.mailViewModel.listModel?.isInMultiselect()
+									? m(MultiselectMobileHeader, {
+											...selectionAttrsForList(this.mailViewModel.listModel),
+											message: getMailSelectionMessage(this.mailViewModel.listModel.getSelectedAsArray()),
+										})
+									: m(MobileHeader, {
+											...vnode.attrs.header,
+											title: this.listColumn.getTitle(),
+											columnType: "first",
+											actions: [
+												this.renderFilterButton(),
+												m(EnterMultiselectIconButton, {
+													clickAction: () => {
+														this.mailViewModel.listModel?.enterMultiselect()
+													},
+												}),
+											],
+											primaryAction: () => this.renderHeaderRightView(),
+											backAction: () => this.viewSlider.focusPreviousColumn(),
+										}),
 					})
 				},
 			},

@@ -6,6 +6,7 @@ import { FeatureType } from "../../../platform-kit/app-env"
 import { locator } from "../../common/api/main/CommonLocator.js"
 import { isDriveEnabled } from "../../common/misc/DriveUtils"
 import { Icons } from "../../../ui/base/icons/Icons"
+import { ForkBottomNavMarker, isForkShell } from "../fork/ForkShell" // fork: native navigation bar
 
 type Attrs = void
 const fontSize = font_size.small_em
@@ -27,6 +28,7 @@ function getHrefForSearch(): string {
 
 export class BottomNav implements Component<Attrs> {
 	view(vnode: Vnode<Attrs>): Children {
+		if (isForkShell()) return m(ForkBottomNavMarker) // fork: the native navigation bar replaces this one
 		// Using bottom-nav class too to match it inside media queries like @print, otherwise it's not matched
 		return m("nav.bottom-nav.flex.items-center.z1.gap-4.plr-4", [
 			m(NavButton, {

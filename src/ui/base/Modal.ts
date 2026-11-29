@@ -6,6 +6,7 @@ import { lastIndex, remove } from "../../platform-kit/utils"
 import { LayerType } from "./RootView"
 import { EnvProvider, ProgrammingError } from "../../platform-kit/app-env"
 import { IWindowFacade } from "../IWindowFacade"
+import { forkModalRendered } from "../fork/ForkModal" // fork: the native shell dims its bars under dialogs
 
 EnvProvider.assertMainOrNodeBoot()
 
@@ -35,6 +36,7 @@ class Modal implements Component {
 		this.closingComponents = []
 	}
 	view() {
+		forkModalRendered() // fork: the native shell dims its bars under dialogs
 		return m(
 			"#modal.fill-absolute",
 			{
