@@ -16,7 +16,7 @@ android {
 
 	defaultConfig {
 		compileSdk = 36
-		applicationId = "de.tutao.tutanota"
+		applicationId = "de.tutao.tutanota.fork" // fork: own app ID, installs next to official Tuta
 		minSdk = 26
 		targetSdk = 36
 		versionCode = 396753
@@ -64,10 +64,10 @@ android {
 		}
 		release {
 			isMinifyEnabled = true
-			resValue("string", "package_name", "de.tutao.tutanota")
-			resValue("string", "account_type", "de.tutao.tutanota")
+			resValue("string", "package_name", "de.tutao.tutanota.fork") // fork: own app ID
+			resValue("string", "account_type", "de.tutao.tutanota.fork") // fork: own contacts account
 			setProguardFiles(listOf(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"))
-			manifestPlaceholders["contentProviderAuthority"] = "de.tutao.fileprovider"
+			manifestPlaceholders["contentProviderAuthority"] = "de.tutao.tutanota.fork.fileprovider" // fork: own provider
 		}
 		create("releaseTest") {
 			initWith(getByName("release"))
