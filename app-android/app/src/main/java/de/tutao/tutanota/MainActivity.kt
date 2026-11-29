@@ -435,9 +435,10 @@ class MainActivity : AppCompatActivity(), ActivityUtils, WebViewReloader, Webaut
 		setContentView(forkShell.install()) // fork: the native shell holds the WebView
 
 		// Set callback for back press
-		onBackPressedDispatcher.addCallback(this) {
+		// fork: the shell turns this off where back leaves the app, so the system shows predictive back
+		forkShell.manageBack(onBackPressedDispatcher.addCallback(this) {
 			onBackPressedCallback()
-		}
+		})
 
 		lifecycleScope.launch {
 			val queryParameters = mutableMapOf<String, String>()

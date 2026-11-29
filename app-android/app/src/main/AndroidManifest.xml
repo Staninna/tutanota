@@ -53,7 +53,9 @@
 			android:dataExtractionRules="@xml/fork_data_extraction_rules"
 			android:appCategory="social">
 		<!-- we do not want to restart activity for most of the things. uiMode changes with dark mode. -->
+		<!-- fork: predictive back on Android 13 to 15 (enableOnBackInvokedCallback) -->
 		<activity
+				android:enableOnBackInvokedCallback="true"
 				android:name=".MainActivity"
 				android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|uiMode|screenLayout|smallestScreenSize"
 				android:launchMode="singleInstance"

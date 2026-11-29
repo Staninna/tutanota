@@ -185,6 +185,7 @@ class ForkShell(private val activity: ComponentActivity, private val webView: We
 				state = parsed
 				if (parsed.mailList == null) closeDrawer()
 				sendSafeArea()
+				updateBack()
 			}
 		}
 	}
@@ -199,11 +200,30 @@ class ForkShell(private val activity: ComponentActivity, private val webView: We
 		drawerOpen = true
 		// added last, so it runs before MainActivity's back handling
 		activity.onBackPressedDispatcher.addCallback(activity, drawerBack)
+		updateBack()
 	}
 
 	private fun closeDrawer() {
 		drawerOpen = false
 		drawerBack.remove()
+		updateBack()
+	}
+
+	/** MainActivity's back callback, which asks the web client what back does. */
+	private var appBack: OnBackPressedCallback? = null
+
+	fun manageBack(callback: OnBackPressedCallback) {
+		appBack = callback
+		updateBack()
+	}
+
+	/**
+	 * On the inbox with nothing over it, the web client sends back to the system, which leaves the app.
+	 * There the callback turns off, so Android plays its predictive back-to-home animation.
+	 */
+	private fun updateBack() {
+		val atInbox = state.mailList?.sections?.any { mailbox -> mailbox.folders.any { it.selected && it.kind == "1" } } == true
+		appBack?.isEnabled = !(atInbox && !state.modal && !drawerOpen)
 	}
 
 	private fun composeView(content: @Composable () -> Unit) = ComposeView(activity).apply {
