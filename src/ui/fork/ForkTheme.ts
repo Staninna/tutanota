@@ -22,7 +22,19 @@ function isMaterialYou(theme: Theme): theme is MaterialYouTheme {
 /** Completes a theme loaded from the native side; every other theme is returned unchanged. */
 export function completeForkTheme(theme: Theme, getBaseTheme: (base: BaseThemeId) => Theme): Theme {
 	if (!isMaterialYou(theme)) return theme
-	return { ...getBaseTheme(theme.base ?? "light"), ...theme, logo: getAppLogo(theme.outline_variant) }
+	return { ...getBaseTheme(theme.base ?? "light"), ...stateColors(theme), ...theme, logo: getAppLogo(theme.outline_variant) }
+}
+
+/**
+ * Hover, focus and selection tints. The built-in light theme's are red-tinted, so Material You makes
+ * its own the way the built-in themes do: a neutral role with rising alpha.
+ */
+function stateColors(theme: MaterialYouTheme): Partial<Theme> {
+	const dark = theme.base === "dark"
+	const tint = dark ? theme.on_surface_variant : theme.outline_variant
+	if (!/^#[0-9a-fA-F]{6}$/.test(tint ?? "")) return {}
+	const [hover, focus, active] = dark ? ["77", "99", "AA"] : ["44", "55", "66"]
+	return { state_bg_hover: tint + hover, state_bg_focus: tint + focus, state_bg_active: tint + active }
 }
 
 /** Whether Material You is light; null for every other theme. */

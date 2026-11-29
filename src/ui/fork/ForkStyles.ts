@@ -1,0 +1,92 @@
+/**
+ * fork: a Material 3 look for the web client inside the fork's Android app. Upstream's styles stay as
+ * they are; this sheet goes on top and only reshapes (corners, type, spacing, lines). Colors come from
+ * the active theme through `--fork-*` variables, so Material You and dark mode carry over, and the
+ * native shell (ForkShell.kt) draws its bars from the same colors.
+ */
+import type { Theme } from "../theme"
+import { EnvProvider } from "../../platform-kit/app-env"
+
+// ThemeController loads at boot, so this module goes into the boot bundle too
+EnvProvider.assertMainOrNodeBoot()
+
+const STYLE_ID = "fork-styles"
+
+/** The theme colors the sheet uses, as `--fork-<name with dashes>`. */
+const COLORS = [
+	"primary",
+	"on_primary",
+	"primary_container",
+	"on_primary_container",
+	"secondary_container",
+	"on_secondary_container",
+	"surface",
+	"surface_container",
+	"surface_container_high",
+	"surface_container_highest",
+	"on_surface",
+	"on_surface_variant",
+	"outline",
+	"outline_variant",
+] as const
+
+const SHEET = `
+/* dialogs: Material 3 shape and text */
+.dialog { border-radius: 28px !important; overflow: hidden; }
+.dialog-header { border-bottom: none !important; box-shadow: none !important; }
+.dialog-header .b { font-size: 1.4rem; font-weight: 400; }
+.dialog p, .dialog p ~ * { text-align: start !important; }
+
+/* buttons: pills */
+button.button-content.border-radius { border-radius: 999px !important; }
+
+/* mail list: one surface under the native search bar, rows without card gaps */
+.list-column { background-color: var(--fork-surface) !important; }
+.list-row > div { margin: 0 8px !important; border-radius: 16px !important; }
+
+/* settings and forms: Material 3 section headers, labels and lines */
+.content-bg .h4 { font-size: 14px !important; font-weight: 500; letter-spacing: 0.1px; color: var(--fork-primary); margin-top: 28px !important; margin-bottom: 4px; }
+.text-field label.i { font-style: normal; color: var(--fork-on-surface-variant); }
+.text-field .flex.items-end.flex-wrap { border-bottom-color: var(--fork-outline-variant) !important; }
+.table tr { border-bottom-color: var(--fork-outline-variant) !important; }
+.table-header-border tr:first-child .b { font-size: 14px; font-weight: 500 !important; color: var(--fork-on-surface-variant); }
+
+/* web top bars: Material 3 title */
+.list-column > .min-button-height .font-weight-600 { font-size: 22px; font-weight: 400 !important; }
+/* the "Online" line under web titles: shown only while offline, where it offers to reconnect */
+.min-button-height button.small.center.mb-4[aria-disabled] { display: none; }
+
+/* drawers: Material 3 pill rows */
+.folder-row .nav-button, .folder-row.state-bg, .folder-column button.folder-row { border-radius: 999px !important; }
+
+/* empty states: body text, not a headline */
+.translucent > .h2.text-preline { font-size: 16px !important; color: var(--fork-on-surface-variant); }
+
+/* the mail viewer's action bar: a surface, not a ruled line */
+.bottom-action-bar { border-top: none !important; background-color: var(--fork-surface-container) !important; }
+`
+
+function isForkAndroid(): boolean {
+	try {
+		return EnvProvider.get().isAndroidApp() && typeof document !== "undefined"
+	} catch (e) {
+		// the environment isn't set up yet (early boot, unit tests)
+		return false
+	}
+}
+
+/** Puts the sheet in place once and points its variables at the theme's colors. Android app only. */
+export function applyForkStyles(theme: Theme) {
+	if (!isForkAndroid()) return
+	const root = document.documentElement.style
+	for (const name of COLORS) {
+		const value = theme[name]
+		if (value) root.setProperty(`--fork-${name.replaceAll("_", "-")}`, value)
+	}
+	if (document.getElementById(STYLE_ID) == null) {
+		const style = document.createElement("style")
+		style.id = STYLE_ID
+		style.textContent = SHEET
+		document.head.appendChild(style)
+	}
+}

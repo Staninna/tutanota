@@ -12,6 +12,7 @@ import { ThemeCustomizations, UnknownThemeCustomizations, WHITELABEL_CUSTOMIZATI
 import { HtmlSanitizerInterface } from "./utils/HtmlSanitizerInterface"
 import { type ThemeFacade } from "../app-kit/native-bridge/common/generatedipc/types/ThemeFacade"
 import { completeForkTheme, isForkLightTheme } from "./fork/ForkTheme" // fork: Material You
+import { applyForkStyles } from "./fork/ForkStyles" // fork: Material 3 look
 
 EnvProvider.assertMainOrNodeBoot()
 
@@ -215,6 +216,7 @@ export class ThemeController implements BaseThemeProvider {
 		}
 		// Write new keys on it later. First default theme as base (so that optional values are correctly filled in) and then the new theme.
 		Object.assign(this.theme, this.getDefaultTheme(), newTheme)
+		applyForkStyles(this.theme) // fork: Material 3 look in the Android app
 		this._themeId = newThemeId
 		this.observableThemeId(newThemeId)
 		m.redraw()

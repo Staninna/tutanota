@@ -21,6 +21,13 @@ o.spec("fork", () => {
 			o.check(theme.logo).notEquals("base logo")
 		})
 
+		o.test("tints hover and selection with its own neutral color, not the base theme's", () => {
+			const light = completeForkTheme(downcast<Theme>({ themeId: MATERIAL_YOU_THEME_ID, base: "light", outline_variant: "#C4C6D0" }), getBaseTheme)
+			o.check(light.state_bg_active).equals("#C4C6D066")
+			const dark = completeForkTheme(downcast<Theme>({ themeId: MATERIAL_YOU_THEME_ID, base: "dark", on_surface_variant: "#44474E" }), getBaseTheme)
+			o.check(dark.state_bg_hover).equals("#44474E77")
+		})
+
 		o.test("leaves other custom themes alone", () => {
 			const whitelabel = downcast<Theme>({ themeId: "example.com", primary: "#123456" })
 			o.check(completeForkTheme(whitelabel, getBaseTheme)).equals(whitelabel)
