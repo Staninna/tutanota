@@ -39,8 +39,10 @@
 		android:allowBackup="false" disabled backup for Android < 12
 		android:dataExtractionRules disables backup for Android >= 12
 	-->
+	<!-- fork: Seedvault backups; allowBackup, dataExtractionRules and fullBackupContent are the fork's -->
 	<application
-			android:allowBackup="false"
+			android:allowBackup="true"
+			android:fullBackupContent="@xml/fork_full_backup_content"
 			android:icon="@mipmap/ic_logo"
 			android:label="@string/app_name"
 			android:supportsRtl="true"
@@ -48,7 +50,7 @@
 			android:resizeableActivity="true"
 			android:usesCleartextTraffic="true"
 			android:exported="true"
-			android:dataExtractionRules="@xml/data_extraction_rules"
+			android:dataExtractionRules="@xml/fork_data_extraction_rules"
 			android:appCategory="social">
 		<!-- we do not want to restart activity for most of the things. uiMode changes with dark mode. -->
 		<activity

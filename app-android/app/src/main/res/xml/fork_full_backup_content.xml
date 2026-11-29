@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: mirrors fork_data_extraction_rules.xml for Android 11 and older. -->
+<full-backup-content>
+	<exclude domain="database" path="." />
+	<exclude domain="file" path="." />
+</full-backup-content>

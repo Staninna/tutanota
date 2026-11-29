@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  fork: Seedvault backups. Seedvault reads only <device-transfer>; <cloud-backup> carries the same
+  rules for Android's own backup.
+
+  In the backup:
+  - shared prefs: the theme choice
+  - root, which holds app_webview/: the web client's localStorage with every app setting
+    (language, theme, list mode, conversation view, contact sync, ...)
+
+  Left out, because a restore can't use it:
+  - databases: tuta-db (saved logins, push identity, alarms) and offline_<user>.sqlite (the mail
+    cache). Every secret in them is wrapped by Android Keystore keys, which never leave the phone,
+    and a restored tuta-db with new keys ends in an error instead of the login screen.
+  - files: type model caches and temp files, rebuilt on demand.
+
+  After a restore you log in again; push, alarms and the offline cache set themselves up again.
+  Keep fork_full_backup_content.xml in sync for Android 11 and older.
+-->
+<data-extraction-rules>
+	<cloud-backup>
+		<exclude domain="database" path="." />
+		<exclude domain="file" path="." />
+	</cloud-backup>
+	<device-transfer>
+		<exclude domain="database" path="." />
+		<exclude domain="file" path="." />
+	</device-transfer>
+</data-extraction-rules>
