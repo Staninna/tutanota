@@ -56,6 +56,17 @@ export interface ForkMailListAttrs {
 	selectedMails: ReadonlyMap<Id, Id>
 }
 
+/**
+ * An opened mail's native reader bars. ForkReader.ts registers it: it lives in the mail viewer's
+ * bundle, which this boot-time module must not import.
+ */
+export interface ForkReaderHandle {
+	/** the actions the mail allows, named as the native side's commands */
+	actions(): string[]
+	run(action: string): unknown
+	back(): unknown
+}
+
 /** One row in the native drawer. */
 interface FolderEntry {
 	id: string
@@ -101,6 +112,7 @@ function colors(): Record<string, string> {
 
 let bottomNavCount = 0
 let mailList: ForkMailListAttrs | null = null
+let reader: ForkReaderHandle | null = null
 let lastSent = ""
 
 function labels(): Record<string, string> {
@@ -120,6 +132,20 @@ function labels(): Record<string, string> {
 		labelsTitle: lang.get("labels_label"),
 		editFolders: lang.get("edit_action"),
 		logout: lang.get("logout_label"),
+		back: lang.get("back_action"),
+		reply: lang.get("reply_action"),
+		replyAll: lang.get("replyAll_action"),
+		forward: lang.get("forward_action"),
+		editDraft: lang.get("edit_action"),
+		unschedule: lang.get("cancelSend_action"),
+		notSpam: lang.get("reportNotSpam_action"),
+		trash: lang.get("trash_action"),
+		delete: lang.get("delete_action"),
+		move: lang.get("move_action"),
+		labels: lang.get("assignLabel_action"),
+		read: lang.get("markRead_action"),
+		unread: lang.get("markUnread_action"),
+		more: lang.get("more_label"),
 	}
 }
 
@@ -183,6 +209,8 @@ function sendState() {
 						canWrite: mailList.newMail != null,
 						sections: folderSections(mailList),
 					},
+		/** set while an opened mail fills the screen: its actions go into the native bars */
+		reader: reader == null ? null : { actions: reader.actions() },
 		labels: labels(),
 		colors: colors(),
 	}
@@ -212,6 +240,8 @@ type Command =
 	| { cmd: "multiselect" }
 	| { cmd: "editFolders" }
 	| { cmd: "logout" }
+	| { cmd: "back" }
+	| { cmd: "reader"; action: string }
 
 const TAB_ROUTES = {
 	mail: MAIL_PREFIX,
@@ -245,6 +275,12 @@ function runCommand(json: string) {
 		case "logout":
 			m.route.set(LogoutUrl)
 			break
+		case "back":
+			reader?.back()
+			break
+		case "reader":
+			reader?.run(command.action)
+			break
 	}
 	m.redraw()
 }
@@ -275,6 +311,24 @@ export class ForkBottomNavMarker implements Component {
 	view(): Children {
 		return m(".fork-shell-marker", { "aria-hidden": "true", style: { display: "none" } })
 	}
+}
+
+/** Puts an opened mail's actions into the native bars. */
+export function setForkReader(handle: ForkReaderHandle) {
+	listen()
+	reader = handle
+	scheduleSend()
+}
+
+/** Takes an opened mail's actions out of the native bars again, unless another mail took over. */
+export function clearForkReader(handle: ForkReaderHandle) {
+	if (reader === handle) reader = null
+	scheduleSend()
+}
+
+/** Rendered instead of an opened mail's web header; the native top bar draws it. */
+export function forkHiddenHeader(): Children {
+	return m(".fork-shell-marker", { "aria-hidden": "true", style: { display: "none" } })
 }
 
 /** Rendered instead of the mail list's header: the native search bar takes its place. */

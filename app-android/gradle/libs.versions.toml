@@ -48,6 +48,8 @@ androidx-compose-material-icons-core = { module = "androidx.compose.material:mat
 androidx-compose-material-icons-ext = { module = "androidx.compose.material:material-icons-extended" }
 # fork: the Mail app's Compose (Material 3 1.4, Expressive); its own BOM, so the calendar keeps upstream's
 fork-compose-bom = { module = "androidx.compose:compose-bom", version = "2025.11.01" }
+# fork: the Expressive components (floating toolbar, loading indicator); the last 1.5 build that needs neither AGP 9 nor SDK 37
+fork-compose-m3-expressive = { module = "androidx.compose.material3:material3", version = "1.5.0-alpha08" }
 androidx-compose-activity = { module = "androidx.activity:activity-compose", version = "1.11.0" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version = "2.9.4" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version = "2.10.4" }

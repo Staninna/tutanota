@@ -74,6 +74,22 @@ button.button-content.border-radius { border-radius: 999px !important; }
 .calendar-event-container .calendar-event.event-continues-left { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%); padding-left: 10px; }
 .calendar-event-container .calendar-event.event-continues-left.event-continues-right { clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%, 7px 50%); }
 
+/* an opened mail's sender block (ForkMailHeader): shaped avatar, name, recipients chip, time */
+.fork-mail-header { display: flex; align-items: center; gap: 12px; padding: 16px 4px 8px 16px; }
+.fork-avatar { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; }
+.fork-mail-header-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.fork-mail-header-sender { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 16px; color: var(--fork-on-surface); }
+.fork-sender-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fork-unread-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--fork-primary); }
+.fork-mail-header-meta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--fork-on-surface-variant); }
+.fork-recipients-chip { display: inline-flex; align-items: center; gap: 2px; min-width: 0; height: 28px; padding: 0 4px 0 10px; border: none; border-radius: 8px; font: inherit; background: var(--fork-surface-container-high); color: var(--fork-on-surface-variant); transition: background-color 200ms, border-radius 200ms; }
+.fork-recipients-chip[aria-expanded="true"] { border-radius: 14px; background: var(--fork-secondary-container); color: var(--fork-on-secondary-container); }
+.fork-recipients-chip { flex: 0 1 auto; }
+.fork-recipients-chip > .text-ellipsis { min-width: 0; }
+.fork-recipients-chip > .icon { flex: none; }
+.fork-mail-date { flex: none; white-space: nowrap; }
+.fork-mail-header-more { flex: none; align-self: flex-start; }
+
 /* the mail viewer's action bar: a surface, not a ruled line */
 .bottom-action-bar { border-top: none !important; background-color: var(--fork-surface-container) !important; }
 `

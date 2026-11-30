@@ -37,6 +37,8 @@ import { px, size } from "../../../../ui/size.js"
 import { highlightTextInQueryAsChildren } from "../../../../ui/TextHighlightViewUtils"
 import { EventBanner, EventBannerAttrs } from "./EventBanner"
 import { getGroupColors } from "../../../common/misc/GroupColors"
+import { isForkShell } from "../../fork/ForkShell" // fork: Expressive sender block
+import { ForkMailHeader } from "../../fork/view/ForkMailHeader" // fork: Expressive sender block
 import { getTimeFormatForUser } from "../../../common/api/common/utils/UserUtils"
 import { File } from "@tutao/entities/tutanota"
 import { InboxRuleConditionType, NewsletterBannerRule } from "../../../../entities/tutanota/Utils"
@@ -86,9 +88,17 @@ export class MailViewerHeader implements Component<MailViewerHeaderAttrs> {
 				},
 			},
 			[
-				this.renderSubjectActionsLine(attrs),
+				// fork: the Expressive sender block replaces the subject line and the address line
+				isForkShell()
+					? m(ForkMailHeader, {
+							viewModel,
+							detailsExpanded: this.detailsExpanded,
+							toggleDetails: () => (this.detailsExpanded = !this.detailsExpanded),
+							moreButton: this.moreButton(attrs),
+						})
+					: this.renderSubjectActionsLine(attrs),
 				this.renderFolderAndLabels(viewModel),
-				this.renderAddressesAndDate(viewModel, attrs, dateTime, dateTimeFull),
+				isForkShell() ? null : this.renderAddressesAndDate(viewModel, attrs, dateTime, dateTimeFull), // fork: see above
 				m(
 					ExpanderPanel,
 					{

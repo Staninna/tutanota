@@ -16,6 +16,8 @@ data class ShellState(
 	val modal: Boolean = false,
 	/** set while the mail list is on screen */
 	val mailList: ShellMailList? = null,
+	/** set while an opened mail fills the screen */
+	val reader: ShellReader? = null,
 	val labels: Map<String, String> = emptyMap(),
 	/** the web theme's colors by Tuta's token names, like "surface" */
 	val colors: Map<String, String> = emptyMap(),
@@ -44,6 +46,12 @@ data class ShellMailList(
 	val sections: List<ShellMailbox>,
 )
 
+/**
+ * An opened mail's actions, by their command names: reply, replyAll, forward, editDraft, unschedule,
+ * notSpam, trash, delete, move, labels, read, unread, more.
+ */
+data class ShellReader(val actions: Set<String>)
+
 data class ShellMailbox(val title: String, val folders: List<ShellFolder>, val labels: List<ShellFolder>)
 
 data class ShellFolder(
@@ -66,6 +74,10 @@ fun parseShellState(json: String): ShellState {
 		bottomNav = o.optBoolean("bottomNav"),
 		modal = o.optBoolean("modal"),
 		mailList = o.optJSONObject("mailList")?.let(::parseMailList),
+		reader = o.optJSONObject("reader")?.let { reader ->
+			val actions = reader.optJSONArray("actions")
+			ShellReader(if (actions == null) emptySet() else (0 until actions.length()).map { actions.optString(it) }.toSet())
+		},
 		labels = o.optJSONObject("labels")?.toStringMap() ?: emptyMap(),
 		colors = o.optJSONObject("colors")?.toStringMap() ?: emptyMap(),
 	)

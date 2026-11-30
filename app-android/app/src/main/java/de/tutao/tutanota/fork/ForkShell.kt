@@ -95,6 +95,31 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Forward
+import androidx.compose.material.icons.automirrored.filled.Reply
+import androidx.compose.material.icons.automirrored.filled.ReplyAll
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.filled.CancelScheduleSend
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.ReportOff
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.MarkEmailRead
+import androidx.compose.material.icons.outlined.MarkEmailUnread
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.alpha
 import org.json.JSONObject
 
 /**
@@ -118,9 +143,10 @@ class ForkShell(private val activity: ComponentActivity, private val webView: We
 	private var sentSafeArea = ""
 
 	// A dialog dims the bars instead of hiding them: hiding would resize the WebView under the dialog.
-	private val topBarVisible get() = state.mailList != null
+	private val topBarVisible get() = state.mailList != null || state.reader != null
 	private val bottomBarVisible get() = state.bottomNav && !imeVisible
-	private val fabVisible get() = topBarVisible && state.mailList?.canWrite == true && !imeVisible && !state.modal
+	private val fabVisible get() = state.mailList?.canWrite == true && !imeVisible && !state.modal
+	private val readerToolbarVisible get() = state.reader?.let { replyActions(it).isNotEmpty() } == true && !imeVisible
 
 	private val drawerBack = object : OnBackPressedCallback(true) {
 		override fun handleOnBackPressed() = closeDrawer()
@@ -161,7 +187,8 @@ class ForkShell(private val activity: ComponentActivity, private val webView: We
 	private fun sendSafeArea() {
 		val (left, top, right, bottom) = safeArea
 		val webTop = if (topBarVisible) 0 else top
-		val webBottom = if (bottomBarVisible) 0 else bottom
+		// the reader's floating toolbar keeps the end of the mail clear of itself
+		val webBottom = if (bottomBarVisible) 0 else if (readerToolbarVisible) bottom + READER_TOOLBAR_SPACE else bottom
 		val js = """
 			document.documentElement.style.setProperty('--safe-area-inset-left', '${left}px');
 			document.documentElement.style.setProperty('--safe-area-inset-right', '${right}px');
@@ -232,22 +259,27 @@ class ForkShell(private val activity: ComponentActivity, private val webView: We
 		setContent { ShellTheme(content) }
 	}
 
+	@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 	@Composable
 	private fun ShellTheme(content: @Composable () -> Unit) {
-		MaterialTheme(colorScheme = colorScheme(state.colors), content = content)
+		MaterialExpressiveTheme(colorScheme = colorScheme(state.colors), motionScheme = MotionScheme.expressive(), content = content)
 	}
 
-	/** While the web client shows a dialog, a scrim like the web's dims the bar and takes its taps. */
+	/**
+	 * While the web client shows a dialog, a scrim like the web's dims the bar and takes its taps.
+	 * It lets taps through as soon as the dialog is gone, while it is still fading out.
+	 */
 	@Composable
 	private fun DimmedByDialogs(bar: @Composable () -> Unit) {
 		Box {
 			bar()
 			AnimatedVisibility(visible = state.modal, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.matchParentSize()) {
+				val interactions = remember { MutableInteractionSource() }
 				Box(
 					Modifier
 						.fillMaxSize()
 						.background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f))
-						.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+						.then(if (state.modal) Modifier.clickable(interactionSource = interactions, indication = null) {} else Modifier)
 				)
 			}
 		}
@@ -255,8 +287,8 @@ class ForkShell(private val activity: ComponentActivity, private val webView: We
 
 	@Composable
 	private fun TopBar() {
+		state.reader?.let { ReaderTopBar(it) }
 		val mailList = state.mailList ?: return
-		if (!topBarVisible) return
 		val haptics = LocalHapticFeedback.current
 		var filterMenu by remember { mutableStateOf(false) }
 		Box(
@@ -305,6 +337,65 @@ class ForkShell(private val activity: ComponentActivity, private val webView: We
 					IconButton(onClick = { command("cmd" to "multiselect") }) {
 						Icon(Icons.Filled.Checklist, contentDescription = state.label("select", "Select"))
 					}
+				}
+			}
+		}
+	}
+
+	/** An opened mail's top bar: back on the left, the mail's actions on the right. */
+	@Composable
+	private fun ReaderTopBar(reader: ShellReader) {
+		val haptics = LocalHapticFeedback.current
+		Row(
+			verticalAlignment = Alignment.CenterVertically,
+			modifier = Modifier
+				.fillMaxWidth()
+				.background(MaterialTheme.colorScheme.surfaceContainer)
+				.windowInsetsPadding(WindowInsets.statusBars)
+				.height(64.dp)
+				.padding(horizontal = 4.dp),
+		) {
+			IconButton(onClick = {
+				haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+				command("cmd" to "back")
+			}) {
+				Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = state.label("back", "Back"))
+			}
+			Spacer(Modifier.weight(1f))
+			topBarActions(reader).forEach { action ->
+				IconButton(onClick = {
+					haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+					command("cmd" to "reader", "action" to action)
+				}) {
+					Icon(readerIcon(action), contentDescription = state.label(action, action))
+				}
+			}
+		}
+	}
+
+	/** Reply, reply all and forward, in an Expressive floating toolbar at thumb height. */
+	@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+	@Composable
+	private fun ReaderToolbar(reader: ShellReader) {
+		val haptics = LocalHapticFeedback.current
+		// a web dialog on screen fades the toolbar and takes its taps, as the dimmed bars do
+		HorizontalFloatingToolbar(
+			expanded = true,
+			colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+			modifier = Modifier.alpha(if (state.modal) 0.38f else 1f),
+		) {
+			replyActions(reader).forEach { action ->
+				TextButton(
+					enabled = !state.modal,
+					onClick = {
+						haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+						command("cmd" to "reader", "action" to action)
+					},
+					colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
+				) {
+					Icon(readerIcon(action), contentDescription = null, modifier = Modifier.size(20.dp))
+					Spacer(Modifier.width(8.dp))
+					Text(state.label(action, action), maxLines = 1)
 				}
 			}
 		}
@@ -378,6 +469,19 @@ class ForkShell(private val activity: ComponentActivity, private val webView: We
 						command("cmd" to "newMail")
 					},
 				)
+			}
+			AnimatedVisibility(
+				visible = readerToolbarVisible,
+				enter = slideInVertically { it } + fadeIn(),
+				exit = slideOutVertically { it } + fadeOut(),
+				modifier = Modifier
+					.align(Alignment.BottomCenter)
+					.padding(bottom = 16.dp + navBottom),
+			) {
+				// keeps the last actions on screen while the toolbar slides away
+				var shown by remember { mutableStateOf(ShellReader(emptySet())) }
+				state.reader?.let { shown = it }
+				ReaderToolbar(shown)
 			}
 			AnimatedVisibility(visible = drawerOpen, enter = fadeIn(), exit = fadeOut()) {
 				Box(
@@ -495,6 +599,33 @@ private val ShellTab.selectedIcon: ImageVector
 		ShellTab.CONTACTS -> Icons.Filled.People
 		ShellTab.SETTINGS -> Icons.Filled.Settings
 	}
+
+/** The floating toolbar's height plus the gap under it, in dp. */
+private const val READER_TOOLBAR_SPACE = 88
+
+/** The reader's main actions, for the floating toolbar; the first that applies leads. */
+internal fun replyActions(reader: ShellReader): List<String> =
+	listOf("editDraft", "unschedule", "notSpam", "reply", "replyAll", "forward").filter { it in reader.actions }
+
+/** The reader's other actions, for the top bar. Upstream offers delete instead of trash where it can. */
+internal fun topBarActions(reader: ShellReader): List<String> =
+	listOf(if ("delete" in reader.actions) "delete" else "trash", "move", "labels", "read", "unread", "more").filter { it in reader.actions }
+
+private fun readerIcon(action: String): ImageVector = when (action) {
+	"reply" -> Icons.AutoMirrored.Filled.Reply
+	"replyAll" -> Icons.AutoMirrored.Filled.ReplyAll
+	"forward" -> Icons.AutoMirrored.Filled.Forward
+	"editDraft" -> Icons.Filled.Edit
+	"unschedule" -> Icons.Filled.CancelScheduleSend
+	"notSpam" -> Icons.Filled.ReportOff
+	"trash" -> Icons.Outlined.Delete
+	"delete" -> Icons.Outlined.DeleteForever
+	"move" -> Icons.AutoMirrored.Outlined.DriveFileMove
+	"labels" -> Icons.AutoMirrored.Outlined.Label
+	"read" -> Icons.Outlined.MarkEmailRead
+	"unread" -> Icons.Outlined.MarkEmailUnread
+	else -> Icons.Filled.MoreVert
+}
 
 private fun folderIcon(kind: String): ImageVector = when (kind) {
 	"1" -> Icons.Filled.Inbox

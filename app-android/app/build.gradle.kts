@@ -144,7 +144,7 @@ tasks.register("itest") {
 
 dependencies {
 	implementation(platform(libs.fork.compose.bom)) // fork: Compose
-	implementation(libs.androidx.compose.m3) // fork: Material 3 colors and components
+	implementation(libs.fork.compose.m3.expressive) // fork: Material 3 Expressive colors and components
 	implementation(libs.androidx.compose.material.icons.ext) // fork: icons for the native shell
 	implementation(libs.appcompat)
     implementation(libs.tutasdk)

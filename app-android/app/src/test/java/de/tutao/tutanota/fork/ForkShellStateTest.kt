@@ -85,6 +85,22 @@ class ForkShellStateTest {
 	}
 
 	@Test
+	fun `an opened mail splits its actions between the toolbar and the top bar`() {
+		val state = parseShellState("""{"route":"/mail/a/b","reader":{"actions":["forward","reply","replyAll","trash","delete","move","unread","more"]}}""")
+		val reader = state.reader!!
+		assertEquals(listOf("reply", "replyAll", "forward"), replyActions(reader))
+		assertEquals(listOf("delete", "move", "unread", "more"), topBarActions(reader))
+		assertNull(parseShellState(mailListJson).reader)
+	}
+
+	@Test
+	fun `a draft leads with edit`() {
+		val reader = ShellReader(setOf("forward", "editDraft", "trash"))
+		assertEquals(listOf("editDraft", "forward"), replyActions(reader))
+		assertEquals(listOf("trash"), topBarActions(reader))
+	}
+
+	@Test
 	fun `the web theme colors become the color scheme`() {
 		val scheme = colorScheme(parseShellState(mailListJson).colors)
 		assertEquals(parseColor("#4c5d8d"), scheme.primary)

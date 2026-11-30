@@ -5,6 +5,7 @@ import { Theme } from "../../../src/ui/theme.js"
 import { completeForkTheme, forkThemeName, isForkLightTheme, MATERIAL_YOU_THEME_ID } from "../../../src/ui/fork/ForkTheme.js"
 import { isForkApp, isForkHiddenNews } from "../../../src/applications/common/fork/ForkApp.js"
 import { isForkShell } from "../../../src/applications/mail-app/fork/ForkShell.js"
+import { initials, shortDate } from "../../../src/applications/mail-app/fork/view/ForkMailHeader.js"
 
 o.spec("fork", () => {
 	const lightBase = downcast<Theme>({ themeId: "light", primary: "#light", warning: "#lightwarning", logo: "base logo" })
@@ -42,6 +43,21 @@ o.spec("fork", () => {
 		o.test("has a readable name in the theme picker", () => {
 			o.check(forkThemeName(MATERIAL_YOU_THEME_ID)).equals("Material You")
 			o.check(forkThemeName("example.com")).equals("example.com")
+		})
+	})
+
+	o.spec("mail header", () => {
+		o.test("initials come from the first and last word", () => {
+			o.check(initials("Ada Lovelace")).equals("AL")
+			o.check(initials("Tuta Team")).equals("TT")
+			o.check(initials("ada.byron@example.com")).equals("AC")
+			o.check(initials("Cher")).equals("C")
+			o.check(initials("  ")).equals("?")
+		})
+		o.test("today's mail shows only the time", () => {
+			const now = new Date(2026, 10, 30, 15, 0)
+			o.check(shortDate(new Date(2026, 10, 30, 9, 5), now).includes(",")).equals(false)
+			o.check(shortDate(new Date(2026, 10, 29, 9, 5), now).includes(",")).equals(true)
 		})
 	})
 

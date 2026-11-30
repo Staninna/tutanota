@@ -277,6 +277,8 @@ export function getChunkName(moduleId, { getModuleInfo }) {
 		return "common"
 	} else if (isIn("src/applications/common/contactsFunctionality") || isIn("src/applications/common/mailFunctionality")) {
 		return "main"
+	} else if (isIn("src/applications/mail-app/fork/view")) {
+		return "mail-view" // fork: the fork's mail viewer code bundles with the mail viewer
 	} else if (
 		code.includes("assertMainOrNodeBoot") ||
 		isIn("libs/mithril") ||

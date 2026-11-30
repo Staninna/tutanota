@@ -58,7 +58,8 @@ import { selectionAttrsForList } from "../../../common/misc/ListModel.js"
 import { ListLoadingState, MultiselectMode } from "../../../../ui/base/List.js"
 import { EnterMultiselectIconButton } from "../../../../ui/EnterMultiselectIconButton.js"
 import { MailFilterButton } from "./MailFilterButton.js"
-import { ForkMailListMarker, isForkShell } from "../../fork/ForkShell" // fork: native search bar
+import { forkHiddenHeader, ForkMailListMarker, isForkShell } from "../../fork/ForkShell" // fork: native search bar and reader header
+import { forkReaderBar } from "../../fork/view/ForkReader" // fork: native reader bars
 import { listSelectionKeyboardShortcuts } from "../../../../ui/base/ListUtils.js"
 import { getMailboxName } from "../../../common/mailFunctionality/SharedMailUtils.js"
 import { BottomNav } from "../../gui/BottomNav.js"
@@ -508,17 +509,20 @@ export class MailView extends BaseTopLevelView implements TopLevelView<MailViewA
 			backgroundColor: theme.surface_container,
 			desktopToolbar: () => m(DesktopViewerToolbar, this.mailViewerSingleActions(viewModel)),
 			mobileHeader: () =>
-				m(MobileHeader, {
-					...header,
-					backAction: () => {
-						this.viewSlider.focusPreviousColumn()
-					},
-					columnType: "other",
-					actions: null,
-					multicolumnActions: () => this.mailViewerSingleActions(viewModel),
-					primaryAction: () => this.renderHeaderRightView(),
-					title: getConversationTitle(viewModel),
-				}),
+				// fork: the native top bar replaces the opened mail's header
+				isForkShell()
+					? forkHiddenHeader()
+					: m(MobileHeader, {
+							...header,
+							backAction: () => {
+								this.viewSlider.focusPreviousColumn()
+							},
+							columnType: "other",
+							actions: null,
+							multicolumnActions: () => this.mailViewerSingleActions(viewModel),
+							primaryAction: () => this.renderHeaderRightView(),
+							title: getConversationTitle(viewModel),
+						}),
 			columnLayout: m(ConversationViewer, {
 				// Re-create the whole viewer and its vnode tree if email has changed
 				key: getElementId(viewModel.primaryMail),
@@ -669,7 +673,9 @@ export class MailView extends BaseTopLevelView implements TopLevelView<MailViewA
 				}),
 				bottomNav:
 					Styles.get().isSingleColumnLayout() && this.viewSlider.focusedColumn === this.mailColumn && this.conversationViewModel
-						? m(MobileMailActionBar, {
+						? // fork: the native reader bars take the action bar's actions
+							forkReaderBar({
+								back: () => this.viewSlider.focusPreviousColumn(), // fork: the native back arrow
 								deleteMailsAction: this.getDeleteMailsAction(),
 								trashMailsAction: this.getTrashMailsAction(),
 								moveMailsAction: this.getMoveMailsAction(),
