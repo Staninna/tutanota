@@ -7,8 +7,12 @@
         <item name="android:windowBackground">@color/darkLighter</item>
         <item name="android:statusBarColor">@color/darkLighter</item>
         <item name="android:windowLightStatusBar">false</item>
+        <!-- fork: the launcher icon, in Material You colors -->
         <item name="android:windowSplashScreenAnimatedIcon">
-            @drawable/ic_logo
+            @mipmap/ic_logo
         </item>
+        <!-- fork: MainActivity keeps this theme; Material You accent for the WebView's date and time pickers -->
+        <item name="colorAccent">@color/fork_accent</item>
+        <item name="android:colorAccent">@color/fork_accent</item>
     </style>
 </resources>

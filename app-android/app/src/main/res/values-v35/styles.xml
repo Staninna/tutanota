@@ -14,5 +14,10 @@
         <item name="android:windowBackground">@drawable/splash_background</item>
         <item name="android:statusBarColor">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
+        <!-- fork: the launcher icon, in Material You colors -->
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_logo</item>
+        <!-- fork: MainActivity keeps this theme; Material You accent for the WebView's date and time pickers -->
+        <item name="colorAccent">@color/fork_accent</item>
+        <item name="android:colorAccent">@color/fork_accent</item>
     </style>
 </resources>

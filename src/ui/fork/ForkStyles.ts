@@ -62,6 +62,18 @@ button.button-content.border-radius { border-radius: 999px !important; }
 /* empty states: body text, not a headline */
 .translucent > .h2.text-preline { font-size: 16px !important; color: var(--fork-on-surface-variant); }
 
+/* tags: the text sits in the middle of the pill. The team tag stretches to its row's height while
+   its own line stays shorter, and the week view's bubbles pad 2px on a box 2px taller than its line */
+.badge-line-height > .teamLabel { line-height: inherit; }
+#event-bubble > .border-radius-4:not([style*="dashed"]) { padding-top: 3px !important; padding-bottom: 1px !important; }
+
+/* calendar month view: multi-day events get their pointed ends cut into the bar itself, so the
+   points follow the bar's height at any font size (upstream draws them as fixed 18px triangles) */
+.calendar-event-container > .event-continues-right-arrow { display: none; }
+.calendar-event-container .calendar-event.event-continues-right { clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%); padding-right: 8px; }
+.calendar-event-container .calendar-event.event-continues-left { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%); padding-left: 10px; }
+.calendar-event-container .calendar-event.event-continues-left.event-continues-right { clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%, 7px 50%); }
+
 /* the mail viewer's action bar: a surface, not a ruled line */
 .bottom-action-bar { border-top: none !important; background-color: var(--fork-surface-container) !important; }
 `

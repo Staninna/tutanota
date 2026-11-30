@@ -11,6 +11,9 @@
 		<item name="android:windowSplashScreenAnimatedIcon">
 			@mipmap/ic_logo
 		</item>
+		<!-- fork: MainActivity keeps this theme; Material You accent for the WebView's date and time pickers -->
+		<item name="colorAccent">@color/fork_accent</item>
+		<item name="android:colorAccent">@color/fork_accent</item>
 
 	</style>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the native accent (date and time pickers, text selection) from the wallpaper (Material You) -->
+<resources>
+	<color name="fork_accent">@android:color/system_accent1_200</color>
+</resources>
